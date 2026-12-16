@@ -52,13 +52,12 @@ test('saves only validated fields and uses the server key as apikey, never as a 
   assert.equal(response.headers.get('cache-control'), 'no-store');
 });
 
-test('stores optional directory consent separately with a server timestamp', async () => {
-  const start = Date.now();
+test('keeps new applications private even when a caller supplies directory consent', async () => {
   const response = await handleSupabaseRegistration(request({ ...application, directorio: true,
     directorio_accepted_at: '2000-01-01', referred_by: ' Comunidad ' }), env, async (_, options) => {
     const row = JSON.parse(options.body);
-    assert.equal(row.directorio_publico, true);
-    assert.ok(Date.parse(row.directorio_accepted_at) >= start);
+    assert.equal(row.directorio_publico, false);
+    assert.equal(row.directorio_accepted_at, null);
     assert.equal(row.referred_by, 'Comunidad');
     return new Response(null, { status: 201 });
   });

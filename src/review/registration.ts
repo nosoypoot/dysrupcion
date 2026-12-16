@@ -82,8 +82,8 @@ export async function handleSupabaseRegistration(
     expertise: body.expertise || null, referred_by: body.referred_by || null,
     motivacion: body.motivacion, acepta_contrato: true,
     codigo_conducta_version: CODE_OF_CONDUCT_VERSION,
-    directorio_publico: body.directorio === true,
-    directorio_accepted_at: body.directorio === true ? new Date().toISOString() : null,
+    directorio_publico: false,
+    directorio_accepted_at: null,
   };
   try {
     const response = await fetcher(config.endpoint, {

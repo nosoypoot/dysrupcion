@@ -56,11 +56,11 @@ test('saves a pending application and keeps public directory consent optional', 
   assert.equal(row.directorio_publico, 0);
 });
 
-test('stores explicit directory consent and referral', async t => {
+test('keeps new applications private even if a caller sends directory consent and preserves referral', async t => {
   const { db, submit } = setup(t);
   assert.equal((await submit(application({ directorio: true, referred_by: 'Comunidad' }))).status, 201);
   const row = db.prepare('SELECT directorio_publico, referred_by FROM member_applications').get();
-  assert.equal(row.directorio_publico, 1);
+  assert.equal(row.directorio_publico, 0);
   assert.equal(row.referred_by, 'Comunidad');
 });
 
