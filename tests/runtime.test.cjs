@@ -16,6 +16,8 @@ test('Node loads the emitted Vercel function without a TypeScript loader', t => 
   // A fresh Node process must load the actual compiler output, as Vercel does.
   // The other tests deliberately transpile to CommonJS and cannot catch a mismatch.
   const script = `
+    delete process.env.SUPABASE_URL;
+    delete process.env.SUPABASE_SECRET_KEY;
     const api = require(process.argv[1]).default;
     (async () => {
       const status = await api.fetch(new Request('https://review.example.test/api/review'));
@@ -26,15 +28,36 @@ test('Node loads the emitted Vercel function without a TypeScript loader', t => 
           whatsapp: '+52 999 000 0000', linkedin: 'https://linkedin.com/in/runtime-test',
           motivacion: 'Testing the compiled review function.', contrato: true })
       }));
+      process.env.SUPABASE_URL = 'https://exampleproject.supabase.co';
+      process.env.SUPABASE_SECRET_KEY = 'sb_secret_runtime_fixture';
+      let saved;
+      global.fetch = async (url, options) => {
+        saved = { url, row: JSON.parse(options.body) };
+        return new Response(null, { status: 201 });
+      };
+      const live = await api.fetch(new Request('https://review.example.test/api/review?reviewPath=register', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nombre: 'Runtime Test', email: 'runtime@example.test',
+          whatsapp: '+52 999 000 0000', linkedin: 'https://linkedin.com/in/runtime-test',
+          motivacion: 'Testing the compiled real registration function.', contrato: true })
+      }));
       console.log(JSON.stringify({ status: status.status, events: await events.json(),
-        registration: await registration.json() }));
+        unavailableStatus: registration.status, registration: await registration.json(),
+        liveStatus: live.status, live: await live.json(), saved }));
     })().catch(error => { console.error(error); process.exitCode = 1; });
   `;
   const result = JSON.parse(execFileSync(process.execPath,
     ['-e', script, path.join(output, 'api/review.js')], { cwd: output, encoding: 'utf8' }));
   assert.equal(result.status, 200);
   assert.equal(result.events.events.length, 3);
-  assert.equal(result.registration.ok, true);
-  assert.equal(result.registration.review, true);
+  assert.equal(result.unavailableStatus, 503);
+  assert.equal(result.registration.ok, undefined);
+  assert.equal(result.registration.review, false);
   assert.equal(result.registration.stored, false);
+  assert.equal(result.liveStatus, 201);
+  assert.equal(result.live.ok, true);
+  assert.equal(result.live.stored, true);
+  assert.equal(result.live.review, false);
+  assert.equal(result.saved.url, 'https://exampleproject.supabase.co/rest/v1/member_applications');
+  assert.equal(result.saved.row.email, 'runtime@example.test');
 });

@@ -4,6 +4,10 @@ const path = require('node:path');
 const http = require('node:http');
 const ts = require('typescript');
 
+if (fs.existsSync(path.resolve(__dirname, '../.env.local'))) {
+  process.loadEnvFile(path.resolve(__dirname, '../.env.local'));
+}
+
 require.extensions['.ts'] = (module, filename) => {
   const { outputText } = ts.transpileModule(fs.readFileSync(filename, 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
@@ -56,4 +60,4 @@ http.createServer(async (req, res) => {
     res.writeHead(500);
     res.end('Local review error');
   }
-}).listen(8788, '127.0.0.1', () => console.log('Review: http://127.0.0.1:8788 (no production services)'));
+}).listen(8788, '127.0.0.1', () => console.log('Review: http://127.0.0.1:8788 (registration requires Supabase; other forms simulated)'));

@@ -25,12 +25,17 @@ export function reviewEvents(now = new Date()) {
   }));
 }
 
+export function reviewPath(request: Request): string {
+  const url = new URL(request.url);
+  return url.pathname === "/api/review"
+    ? `/api/${(url.searchParams.get("reviewPath") || "review").replace(/^\/+|\/+$/g, "")}`
+    : url.pathname.replace(/\/$/, "");
+}
+
 /** Stateless review API. No persistence, production bindings, emails or outbound requests. */
 export async function handleReview(request: Request): Promise<Response> {
   const url = new URL(request.url);
-  const path = url.pathname === "/api/review"
-    ? `/api/${(url.searchParams.get("reviewPath") || "review").replace(/^\/+|\/+$/g, "")}`
-    : url.pathname.replace(/\/$/, "");
+  const path = reviewPath(request);
 
   if (path.startsWith("/api/admin")) return json({ error: "Administración no disponible en la revisión" }, 404);
   if (request.method !== "GET" && request.method !== "POST") {
