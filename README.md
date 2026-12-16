@@ -142,6 +142,10 @@ npx wrangler deploy
 
 Para configurar D1 y las variables de entorno, consulta el [protocolo](docs/protocolo.md).
 
+## Créditos
+
+Consulta [CREDITS.md](CREDITS.md). El rediseño del sitio es obra de [Cris Moo](https://github.com/crismxiex), desarrollado en su fork [crismxiex/dysrupcion](https://github.com/crismxiex/dysrupcion).
+
 ## Licencia
 
 El contenido editorial (manifiesto, protocolo) está bajo [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
