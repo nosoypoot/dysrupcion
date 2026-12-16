@@ -37,7 +37,7 @@ export async function handleRegister(
         body.referred_by ?? null,
         body.motivacion,
         1,
-        body.directorio ? 1 : 0,
+        0,
       )
       .run();
 

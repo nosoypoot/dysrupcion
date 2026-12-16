@@ -23,7 +23,6 @@
     message.hidden = true;
     var data = Object.fromEntries(new FormData(form));
     data.contrato = form.elements.contrato.checked;
-    data.directorio = form.elements.directorio.checked;
     try {
       var response = await fetch('/api/register', {
         method: 'POST',

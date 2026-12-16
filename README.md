@@ -46,7 +46,7 @@ npx wrangler d1 migrations apply dysrupcion-db --local
 ```
 
 El formulario envía solicitudes a `/api/register`, que las guarda en D1 con estado
-`pending`. El consentimiento para aparecer en el directorio es opcional. Las
+`pending`. Las nuevas solicitudes se mantienen privadas. Las
 notificaciones al equipo requieren `RESEND_API_KEY`; guardar la solicitud no
 depende del envío del correo. La landing consulta `/api/events`, muestra hasta
 tres próximos encuentros y distingue entre una agenda vacía y un error de carga.

@@ -40,8 +40,8 @@ Este cambio no despliega ni migra Cloudflare.
 ## Datos y aceptación
 
 La solicitud almacena la versión del código de conducta `2026-12-16` y la fecha
-de aceptación generada por la base de datos. El permiso opcional para el
-directorio se guarda por separado con una fecha generada por el servidor. Cuando
+de aceptación generada por la base de datos. Las nuevas solicitudes se guardan
+con visibilidad pública desactivada, sin solicitar consentimiento para el directorio. Cuando
 cambie el código de conducta, cambia también la versión en
 `src/review/registration.ts` y la fecha visible en la página; conserva las
 versiones anteriores en Git. Se registra la aceptación declarada; no se verifica
