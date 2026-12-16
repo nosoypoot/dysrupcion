@@ -4,6 +4,7 @@
   var state = {
     applicationsStatus: 'pending',
     initiativesStatus: 'pending',
+    eventsStatus: 'pending',
   };
 
   function escapeHtml(str) {
@@ -153,6 +154,47 @@
     }
   }
 
+  // ── Events ─────────────────────────────────────────────────────────────
+
+  function renderEvent(event) {
+    var date = new Date(event.date).toLocaleString('es-MX', {
+      timeZone: 'America/Merida', dateStyle: 'long', timeStyle: 'short'
+    });
+    var actions = state.eventsStatus === 'pending'
+      ? '<div class="admin-actions">' +
+          '<button class="btn-approve" data-action="approve" data-id="' + event.id + '">Aprobar y publicar</button>' +
+          '<button class="btn-reject" data-action="reject" data-id="' + event.id + '">Rechazar</button>' +
+        '</div>'
+      : '<div class="admin-card-meta">Revisado por ' + escapeHtml(event.reviewed_by || '—') + ' el ' + fmtDate(event.reviewed_at) + '</div>';
+
+    return '' +
+      '<article class="admin-card" data-id="' + event.id + '">' +
+        '<div class="admin-card-header">' +
+          '<h3 class="admin-card-title">' + escapeHtml(event.title) + '</h3>' +
+          '<span class="admin-card-meta">#' + event.id + ' · ' + escapeHtml(event.track) + ' · ' + fmtDate(event.submitted_at) + '</span>' +
+        '</div>' +
+        '<dl class="admin-fields">' +
+          '<dt>Fecha</dt><dd>' + escapeHtml(date) + '</dd>' +
+          (event.location ? '<dt>Lugar</dt><dd>' + escapeHtml(event.location) + '</dd>' : '') +
+          '<dt>Enlace</dt><dd>' + safeLink(event.source_url) + '</dd>' +
+        '</dl>' +
+        '<div style="margin-top: 1rem;">' + actions + '</div>' +
+      '</article>';
+  }
+
+  async function loadEvents() {
+    var container = document.getElementById('events-list');
+    container.innerHTML = '<p class="admin-empty">Cargando…</p>';
+    try {
+      var data = await apiGet('/api/admin/events?review_status=' + encodeURIComponent(state.eventsStatus));
+      container.innerHTML = data.events.length
+        ? data.events.map(renderEvent).join('')
+        : '<p class="admin-empty">No hay encuentros en esta lista.</p>';
+    } catch (err) {
+      container.innerHTML = '<p class="admin-empty">Error: ' + escapeHtml(err.message) + '</p>';
+    }
+  }
+
   // ── Actions ────────────────────────────────────────────────────────────
 
   async function handleApplicationAction(id, action, button) {
@@ -179,6 +221,18 @@
     }
   }
 
+  async function handleEventAction(id, action, button) {
+    button.disabled = true;
+    try {
+      await apiPost('/api/admin/events/' + id + '/' + action);
+      toast(action === 'approve' ? 'Encuentro publicado' : 'Encuentro rechazado', 'success');
+      await loadEvents();
+    } catch (err) {
+      toast('Error: ' + err.message, 'error');
+      button.disabled = false;
+    }
+  }
+
   document.getElementById('applications-list').addEventListener('click', function (e) {
     var btn = e.target.closest('button[data-action]');
     if (!btn) return;
@@ -189,6 +243,12 @@
     var btn = e.target.closest('button[data-action]');
     if (!btn) return;
     handleInitiativeAction(btn.dataset.id, btn.dataset.action, btn);
+  });
+
+  document.getElementById('events-list').addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+    handleEventAction(btn.dataset.id, btn.dataset.action, btn);
   });
 
   // ── Tabs ───────────────────────────────────────────────────────────────
@@ -207,6 +267,9 @@
       } else if (target === 'initiatives') {
         state.initiativesStatus = status;
         loadInitiatives();
+      } else if (target === 'events') {
+        state.eventsStatus = status;
+        loadEvents();
       }
     });
   });
@@ -223,5 +286,6 @@
     }
     loadApplications();
     loadInitiatives();
+    loadEvents();
   })();
 })();

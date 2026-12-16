@@ -1,93 +1,48 @@
 (function () {
   'use strict';
-
+  var ui = window.DysUI;
   var container = document.getElementById('members-list');
-  var filterBtns = document.querySelectorAll('.filter-btn');
-  var allMembers = [];
-  var currentTrack = 'todos';
+  var COLORS = { local: 'cyan', foraneo: 'pink', extranjero: 'yellow' };
+  var members = null;
+  var track = '';
 
-  var ORIGIN_COLORS = {
-    local: 'cyan',
-    foraneo: 'pink',
-    extranjero: 'yellow'
-  };
-
-  function getInitials(name) {
-    return name
-      .split(' ')
-      .map(function (w) { return w.charAt(0).toUpperCase(); })
-      .slice(0, 2)
-      .join('');
+  function initials(name) {
+    return name.split(' ').slice(0, 2).map(function (word) { return word.charAt(0).toUpperCase(); }).join('');
   }
 
-  function renderMembers(members) {
-    container.innerHTML = '';
+  function renderMember(member) {
+    var color = COLORS[member.origin] || 'cyan';
+    var row = ui.el('li', 'member-row');
+    var avatar = ui.el('span', 'member-avatar member-avatar--' + color, initials(member.name));
+    avatar.setAttribute('aria-hidden', 'true');
+    var info = ui.el('div', 'member-info');
+    info.append(ui.el('span', 'member-name', member.name), ui.el('span', 'member-role', member.role));
+    row.append(avatar, info);
+    if (member.origin) row.append(ui.el('span', 'tag tag-' + color, ui.label(member.origin)));
+    return row;
+  }
 
-    if (!members || members.length === 0) {
-      container.innerHTML = '<p class="empty-state">No hay miembros registrados aun.</p>';
+  function render() {
+    if (!members) return;
+    var visible = members.filter(function (member) { return !track || member.track === track; });
+    if (!visible.length) {
+      ui.showMessage(container, track ? 'Aún no hay integrantes en esta línea.' : 'Aún no hay integrantes en el directorio.');
       return;
     }
-
-    members.forEach(function (member) {
-      var originColor = ORIGIN_COLORS[member.origin] || 'cyan';
-      var row = document.createElement('div');
-      row.className = 'member-row';
-      row.innerHTML =
-        '<div class="member-avatar avatar-' + originColor + '">' +
-          getInitials(member.name) +
-        '</div>' +
-        '<div class="member-info">' +
-          '<span class="member-name">' + escapeHtml(member.name) + '</span>' +
-          '<span class="member-role text-muted">' + escapeHtml(member.role || '') + '</span>' +
-        '</div>' +
-        '<span class="tag tag-' + originColor + '">' + escapeHtml(member.origin || '') + '</span>';
-
-      container.appendChild(row);
-    });
+    var list = ui.el('ul');
+    list.append.apply(list, visible.map(renderMember));
+    container.replaceChildren(list);
   }
 
-  function filterMembers(track) {
-    if (track === 'todos') {
-      renderMembers(allMembers);
-    } else {
-      var filtered = allMembers.filter(function (m) {
-        return m.track && m.track.toLowerCase() === track.toLowerCase();
-      });
-      if (filtered.length === 0) {
-        container.innerHTML = '<p class="empty-state">No hay miembros en este track.</p>';
-      } else {
-        renderMembers(filtered);
-      }
+  async function load() {
+    try {
+      members = (await ui.getJson('/api/members')).members || [];
+      render();
+    } catch (_) {
+      ui.showMessage(container, 'No pudimos cargar el directorio.', load);
     }
   }
 
-  function escapeHtml(str) {
-    var div = document.createElement('div');
-    div.textContent = str;
-    return div.innerHTML;
-  }
-
-  // Filter button clicks
-  filterBtns.forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      filterBtns.forEach(function (b) { b.classList.remove('active'); });
-      btn.classList.add('active');
-      currentTrack = btn.getAttribute('data-track');
-      filterMembers(currentTrack);
-    });
-  });
-
-  // Fetch members on load
-  fetch('/api/members')
-    .then(function (res) {
-      if (!res.ok) throw new Error('Error al cargar miembros');
-      return res.json();
-    })
-    .then(function (data) {
-      allMembers = data.members || data || [];
-      filterMembers(currentTrack);
-    })
-    .catch(function () {
-      container.innerHTML = '<p class="empty-state">No hay miembros registrados aun.</p>';
-    });
+  ui.trackFilter(function (selected) { track = selected; render(); });
+  load();
 })();

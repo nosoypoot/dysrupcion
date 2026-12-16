@@ -91,6 +91,7 @@ function notFound(): Response {
 
 const APPLICATION_REVIEW_RE = /^\/api\/admin\/applications\/(\d+)\/(approve|reject)$/;
 const INITIATIVE_REVIEW_RE = /^\/api\/admin\/initiatives\/(\d+)\/(approve|reject)$/;
+const EVENT_REVIEW_RE = /^\/api\/admin\/events\/(\d+)\/(approve|reject)$/;
 
 export async function handleAdmin(
   request: Request,
@@ -136,7 +137,51 @@ export async function handleAdmin(
     );
   }
 
+  if (method === "GET" && path === "/api/admin/events") {
+    return listEvents(env, url);
+  }
+
+  const eventMatch = path.match(EVENT_REVIEW_RE);
+  if (method === "POST" && eventMatch) {
+    return reviewEvent(env, Number(eventMatch[1]), eventMatch[2] as "approve" | "reject", admin);
+  }
+
   return notFound();
+}
+
+async function listEvents(env: Env, url: URL): Promise<Response> {
+  const statusFilter = url.searchParams.get("review_status") ?? "pending";
+  const { results } = await env.DB.prepare(
+    `SELECT id, title, date, location, source_url, source_platform, track,
+            submitted_at, review_status, reviewed_at, reviewed_by
+       FROM events
+      WHERE review_status = ?
+      ORDER BY submitted_at DESC`,
+  )
+    .bind(statusFilter)
+    .all();
+  return Response.json({ events: results ?? [] });
+}
+
+async function reviewEvent(
+  env: Env,
+  id: number,
+  action: "approve" | "reject",
+  admin: AdminUser,
+): Promise<Response> {
+  const reviewStatus = action === "approve" ? "approved" : "rejected";
+  const result = await env.DB.prepare(
+    `UPDATE events
+        SET review_status = ?, reviewed_at = datetime('now'), reviewed_by = ?
+      WHERE id = ?`,
+  )
+    .bind(reviewStatus, admin.email, id)
+    .run();
+
+  if (!result.meta.changes) {
+    return Response.json({ error: "Encuentro no encontrado" }, { status: 404 });
+  }
+  return Response.json({ ok: true, id, review_status: reviewStatus });
 }
 
 async function listApplications(env: Env, url: URL): Promise<Response> {

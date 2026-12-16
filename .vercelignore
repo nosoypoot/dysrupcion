@@ -1,0 +1,10 @@
+.git/
+.gstack/
+.wrangler/
+node_modules/
+dist/
+docs/
+tests/
+.dev.vars
+.env*
+*.log

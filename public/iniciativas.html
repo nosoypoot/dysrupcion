@@ -3,38 +3,39 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Board de Iniciativas — Dysrupcion</title>
+  <meta name="theme-color" content="#0B1120">
+  <title>Iniciativas — Dysrupción</title>
+  <meta name="description" content="Proyectos que la comunidad de Dysrupción ya está construyendo en Yucatán.">
+  <link rel="icon" href="/img/brand-color.png" type="image/png">
   <link rel="stylesheet" href="/css/design-system.css">
+  <link rel="stylesheet" href="/css/community.css">
 </head>
-<body>
+<body class="community-page">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
   <div id="site-nav"></div>
-
-  <main class="page">
-    <section class="page-header">
-      <div class="page-header-row">
-        <h1 class="display-md">Iniciativas de la comunidad</h1>
-        <a href="/enviar-iniciativa.html" class="btn btn-primary">Publicar mi iniciativa</a>
+  <main id="contenido" class="page-width inner-page">
+    <header class="page-intro">
+      <div>
+        <p class="eyebrow">Iniciativas</p>
+        <h1>Ideas que ya<br><span>están en marcha.</span></h1>
+        <p>Proyectos que la comunidad de Dysrupción ya está construyendo en Yucatán.</p>
       </div>
-      <p class="body-lg text-muted">Proyectos que la comunidad de Dysrupción ya está construyendo en Yucatán.</p>
-    </section>
-
-    <section class="filter-bar">
-      <button class="filter-btn active" data-track="todas">Todas</button>
-      <button class="filter-btn" data-track="Eventos">Eventos</button>
-      <button class="filter-btn" data-track="Educacion">Educación</button>
-      <button class="filter-btn" data-track="Emprendimiento">Emprendimiento</button>
-      <button class="filter-btn" data-track="Impacto Local">Impacto Local</button>
-      <button class="filter-btn" data-track="Puente">Puente</button>
-    </section>
-
-    <div id="initiatives-list" class="initiatives-grid">
-      <p class="empty-state">Aun no hay iniciativas en este track.</p>
+      <a class="btn btn-primary" href="/enviar-iniciativa">Publicar mi iniciativa <span aria-hidden="true">↗</span></a>
+    </header>
+    <div class="filter-bar" role="group" aria-label="Filtrar por línea de acción">
+      <button type="button" class="filter-btn active" data-track="" aria-pressed="true">Todas</button>
+      <button type="button" class="filter-btn" data-track="Eventos" aria-pressed="false">Eventos</button>
+      <button type="button" class="filter-btn" data-track="Educacion" aria-pressed="false">Educación</button>
+      <button type="button" class="filter-btn" data-track="Emprendimiento" aria-pressed="false">Emprendimiento</button>
+      <button type="button" class="filter-btn" data-track="Impacto Local" aria-pressed="false">Impacto Local</button>
+      <button type="button" class="filter-btn" data-track="Puente" aria-pressed="false">Puente</button>
     </div>
+    <div id="initiatives-list" class="initiatives-grid" aria-live="polite"><p class="list-message">Cargando iniciativas…</p></div>
+    <noscript><p>Activa JavaScript para ver esta información.</p></noscript>
   </main>
-
   <div id="site-footer"></div>
-
   <script src="/js/layout.js"></script>
+  <script src="/js/ui.js"></script>
   <script src="/js/initiatives.js"></script>
 </body>
 </html>
