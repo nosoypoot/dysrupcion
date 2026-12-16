@@ -70,6 +70,7 @@
   if (form) form.addEventListener('submit', async function (submitEvent) {
     submitEvent.preventDefault();
     if (!form.reportValidity()) return;
+    if (!window.DysCaptcha || !window.DysCaptcha.ready(form)) return;
     var submit = form.querySelector('button[type="submit"]');
     var data = Object.fromEntries(new FormData(form));
     data.date += ':00-06:00'; // The form asks for Yucatán time, which has no daylight saving.
@@ -90,6 +91,7 @@
         : error.message);
     } finally {
       submit.disabled = false;
+      window.DysCaptcha.reset(form);
     }
   });
 

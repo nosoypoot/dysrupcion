@@ -18,6 +18,8 @@ test('Node loads the emitted Vercel function without a TypeScript loader', t => 
   const script = `
     delete process.env.SUPABASE_URL;
     delete process.env.SUPABASE_SECRET_KEY;
+    delete process.env.TURNSTILE_SITE_KEY;
+    delete process.env.TURNSTILE_SECRET_KEY;
     const api = require(process.argv[1]).default;
     (async () => {
       const status = await api.fetch(new Request('https://review.example.test/api/review'));
@@ -36,8 +38,13 @@ test('Node loads the emitted Vercel function without a TypeScript loader', t => 
       }));
       process.env.SUPABASE_URL = 'https://exampleproject.supabase.co';
       process.env.SUPABASE_SECRET_KEY = 'sb_secret_runtime_fixture';
+      process.env.TURNSTILE_SITE_KEY = 'runtime-sitekey';
+      process.env.TURNSTILE_SECRET_KEY = 'runtime-secret';
       let saved;
       global.fetch = async (url, options) => {
+        if (url.includes('/siteverify')) return Response.json({
+          success: true, hostname: 'review.example.test', action: 'register'
+        });
         saved = { url, row: JSON.parse(options.body) };
         return new Response(null, { status: 201 });
       };
@@ -45,7 +52,8 @@ test('Node loads the emitted Vercel function without a TypeScript loader', t => 
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ nombre: 'Runtime Test', email: 'runtime@example.test',
           whatsapp: '+52 999 000 0000', linkedin: 'https://linkedin.com/in/runtime-test',
-          motivacion: 'Testing the compiled real registration function.', contrato: true })
+          motivacion: 'Testing the compiled real registration function.', contrato: true,
+          'cf-turnstile-response': 'runtime-test-token' })
       }));
       console.log(JSON.stringify({ status: status.status, events: await events.json(),
         unavailableStatus: registration.status, registration: await registration.json(),
