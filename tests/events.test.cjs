@@ -12,6 +12,32 @@ require.extensions['.ts'] = (module, filename) => {
   module._compile(outputText, filename);
 };
 const { handleEvents } = require('../src/routes/events.ts');
+const { parseLuma } = require('../src/review/luma.ts');
+const context = { window: {} };
+require('node:vm').runInNewContext(fs.readFileSync(path.join(__dirname, '../public/js/agenda.js'), 'utf8'), context);
+const { splitAgenda } = context.window;
+
+test('the independent Posada stays current until 23:00 in Mérida and appears only once', () => {
+  const { withIndependentEvents } = require('../src/review/luma.ts');
+  const old = { title: 'Posada Dysrupción', date: '2025-12-17T01:00:00Z', source_url: 'https://luma.com/old' };
+  const events = withIndependentEvents([old]);
+  const agenda = splitAgenda(events, Date.parse('2026-12-17T04:59:59Z'));
+  assert.equal(agenda.past[0], old);
+  assert.equal(agenda.upcoming[0].source_url, 'https://luma.com/vst8wyc5');
+  assert.equal(withIndependentEvents(events).length, 2);
+  assert.equal(splitAgenda(events, Date.parse('2026-12-17T05:00:00Z')).past.length, 2);
+});
+
+test('a Luma listing stays current until its published end', () => {
+  const events = parseLuma(['BEGIN:VCALENDAR', 'BEGIN:VEVENT', 'SUMMARY:Posada Dysrupción',
+    'DTSTART:20261217T010000Z', 'DTEND:20261217T040000Z', 'END:VEVENT', 'END:VCALENDAR'].join('\n'));
+  const active = splitAgenda(events, Date.parse('2026-12-17T03:00:00Z'));
+  assert.equal(active.upcoming.length, 1);
+  assert.equal(active.upcoming[0], events[0]);
+  const ended = splitAgenda(events, Date.parse('2026-12-17T04:00:00Z'));
+  assert.equal(ended.upcoming.length, 0);
+  assert.equal(ended.past[0], events[0]);
+});
 const { handleAdmin } = require('../src/routes/admin.ts');
 
 function setup(t) {

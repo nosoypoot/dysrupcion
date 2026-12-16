@@ -55,7 +55,8 @@ test('Node loads the emitted Vercel function without a TypeScript loader', t => 
   const result = JSON.parse(execFileSync(process.execPath,
     ['-e', script, path.join(output, 'api/review.js')], { cwd: output, encoding: 'utf8' }));
   assert.equal(result.status, 200);
-  assert.equal(result.events.events.length, 1);
+  assert.equal(result.events.events.length, 2);
+  assert.equal(result.events.events[1].source_url, 'https://luma.com/vst8wyc5');
   assert.equal(result.events.events[0].title, 'Posada Dysrupción');
   assert.equal(result.events.events[0].source_url, 'https://luma.com/abc');
   assert.equal(result.unavailableStatus, 503);

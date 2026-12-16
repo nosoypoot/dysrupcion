@@ -46,16 +46,14 @@
   async function loadEvents() {
     try {
       var all = (await ui.getJson('/api/events')).events || [];
-      var now = Date.now();
+      var agenda = window.splitAgenda(all);
       var history = document.getElementById('past-events');
       if (history) {
-        var past = all.filter(function (event) { return Date.parse(event.date) <= now; }).reverse();
+        var past = agenda.past;
         history.querySelector('.events-list').replaceChildren(...past.map(renderEvent));
         history.hidden = !past.length;
       }
-      var events = all
-        .filter(function (event) { return Date.parse(event.date) > now; })
-        .sort(function (a, b) { return new Date(a.date) - new Date(b.date); });
+      var events = agenda.upcoming;
       if (events.length) container.replaceChildren.apply(container, events.map(renderEvent));
       else ui.showMessage(container, 'Por ahora no hay fechas anunciadas.');
     } catch (_) {
