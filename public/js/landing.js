@@ -73,9 +73,7 @@
       if (!response.ok) throw new Error('Events unavailable');
       var data = await response.json();
       if (!Array.isArray(data.events)) throw new Error('Invalid events response');
-      var events = data.events.filter(function (event) {
-        return event && typeof event.title === 'string' && new Date(event.date).getTime() > Date.now();
-      }).sort(function (a, b) { return new Date(a.date) - new Date(b.date); }).slice(0, 3);
+      var events = window.splitAgenda(data.events).upcoming.slice(0, 3);
       if (events.length) container.replaceChildren.apply(container, events.map(renderEvent));
       else emptyState(false);
     } catch (_) {
