@@ -25,14 +25,6 @@ interface InitiativeData {
   launched_at?: string | null;
 }
 
-interface EventData {
-  title: string;
-  date: string;
-  location: string;
-  source_url: string;
-  track: string;
-}
-
 interface RenderedEmail {
   subject: string;
   text: string;
@@ -74,26 +66,6 @@ Descripción:
 ${ini.description}
 
 Revísala en el panel:
-${siteUrl}/admin/
-
-${SIGNATURE}
-`,
-  };
-}
-
-export function adminNewEvent(siteUrl: string, event: EventData): RenderedEmail {
-  const date = new Date(event.date).toLocaleString("es-MX", {
-    timeZone: "America/Merida",
-    dateStyle: "long",
-    timeStyle: "short",
-  });
-  return {
-    subject: `Nuevo encuentro propuesto — ${event.title}`,
-    text:
-`Alguien propuso un encuentro para la agenda.
-
-${line("Título", event.title)}${line("Fecha (Yucatán)", date)}${line("Lugar", event.location)}${line("Track", event.track)}${line("Enlace", event.source_url)}
-Revísalo en el panel:
 ${siteUrl}/admin/
 
 ${SIGNATURE}
