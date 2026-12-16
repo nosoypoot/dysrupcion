@@ -26,7 +26,6 @@ Dysrupción nació en 2022 con 4 personas preguntándose por qué la tecnología
 | `/iniciativas` | Board de iniciativas activas por track |
 | `/eventos` | Calendario unificado (agrega eventos de Luma, Meetup, Partiful, etc.) |
 | `/metricas` | Dashboard de salud de la comunidad |
-| `/protocolo` | Fork kit — despliega tu propia comunidad en 30 minutos |
 
 ## Desarrollo local
 
@@ -110,15 +109,7 @@ Documento completo en [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) y en `/codigo-d
 
 ## Protocolo — Forkea tu comunidad
 
-Dysrupción es también un **protocolo replicable**. Si tienes una comunidad tech regional, puedes forkearlo:
-
-1. Fork este repositorio
-2. Edita las variables de configuración (nombre, misión, colores, tracks)
-3. Configura tu Supabase
-4. Despliega en Cloudflare Workers
-5. Listo. Tu comunidad tiene sitio, gobernanza y herramientas.
-
-Instrucciones completas en `/protocolo`.
+Consulta el [protocolo para adaptar el sitio a tu comunidad](docs/protocolo.md).
 
 ## Sistema de diseño
 
@@ -136,13 +127,11 @@ Documentación completa en `DESIGN.md`.
 ### Revisión previa en Vercel
 
 `vercel.json` genera una copia de revisión con `npm run build:review`, publicada
-desde `dist/review`. Incluye datos de ejemplo y formularios simulados; no usa D1
-ni envía correos. Para probarla localmente: `npm run preview:review`.
+desde `dist/review`. El registro guarda solicitudes en [Supabase](docs/supabase-registration.md).
+Los demás formularios son simulaciones. Para probarla localmente, ejecuta `npm run preview:review`.
 
 Consulta [la guía de revisión](docs/vercel-review.md) para conectar Vercel y revisar
-el sitio antes de autorizar el lanzamiento. La primera implementación de un
-proyecto nuevo puede tener la etiqueta Production de Vercel, pero esta
-configuración sigue siendo una simulación aislada del sitio real de Cloudflare.
+el sitio antes de autorizar el lanzamiento.
 
 ### Producción en Cloudflare
 
@@ -151,7 +140,7 @@ configuración sigue siendo una simulación aislada del sitio real de Cloudflare
 npx wrangler deploy
 ```
 
-Para configurar Supabase y las variables de entorno, consulta `/protocolo`.
+Para configurar D1 y las variables de entorno, consulta el [protocolo](docs/protocolo.md).
 
 ## Licencia
 

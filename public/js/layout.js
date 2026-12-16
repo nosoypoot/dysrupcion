@@ -86,7 +86,6 @@
           <li><a href="/eventos">Eventos</a></li>
           <li><a href="/directorio">Directorio</a></li>
           <li><a href="/metricas">Métricas</a></li>
-          <li><a href="/protocolo">Protocolo</a></li>
         </ul>
       </div>
       <div class="site-footer__bottom"><span>Hecho en comunidad · Yucatán, México</span><a href="https://github.com/crismxiex/dysrupcion" target="_blank" rel="noopener noreferrer">Código abierto ↗</a></div>
