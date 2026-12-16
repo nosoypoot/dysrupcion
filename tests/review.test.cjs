@@ -102,7 +102,11 @@ test('review build labels every page, omits admin, and leaves Cloudflare sources
   for (const file of fs.readdirSync(out).filter(name => name.endsWith('.html'))) {
     const html = fs.readFileSync(path.join(out, file), 'utf8');
     assert.doesNotMatch(html, /Vista de revisión|review-banner/);
-    if (['eventos.html', 'enviar-iniciativa.html'].includes(file)) {
+    if (file === 'eventos.html') {
+      assert.match(html, /https:\/\/luma.com\/dysrupcion/);
+      assert.doesNotMatch(html, /id="event-form"/);
+    }
+    if (file === 'enviar-iniciativa.html') {
       assert.match(html, /Esta propuesta no se guarda ni se publica/);
     }
     assert.match(html, /data-review="true"/);

@@ -22,6 +22,7 @@
     );
 
     var info = ui.el('div', 'event-card__info');
+    time.append(ui.el('span', 'event-card__month', format(date, { year: 'numeric' })));
     var title = ui.el('h3', 'event-card__title');
     var url = ui.safeUrl(event.source_url);
     if (url) {
@@ -44,11 +45,19 @@
 
   async function loadEvents() {
     try {
-      var events = ((await ui.getJson('/api/events')).events || [])
-        .filter(function (event) { return new Date(event.date).getTime() > Date.now(); })
+      var all = (await ui.getJson('/api/events')).events || [];
+      var now = Date.now();
+      var history = document.getElementById('past-events');
+      if (history) {
+        var past = all.filter(function (event) { return Date.parse(event.date) <= now; }).reverse();
+        history.querySelector('.events-list').replaceChildren(...past.map(renderEvent));
+        history.hidden = !past.length;
+      }
+      var events = all
+        .filter(function (event) { return Date.parse(event.date) > now; })
         .sort(function (a, b) { return new Date(a.date) - new Date(b.date); });
       if (events.length) container.replaceChildren.apply(container, events.map(renderEvent));
-      else ui.showMessage(container, 'Aún no hay fechas anunciadas. ¿Propones la primera?');
+      else ui.showMessage(container, 'Por ahora no hay fechas anunciadas.');
     } catch (_) {
       ui.showMessage(container, 'No pudimos cargar la agenda.', loadEvents);
     }
@@ -60,7 +69,7 @@
     message.hidden = false;
   }
 
-  form.addEventListener('submit', async function (submitEvent) {
+  if (form) form.addEventListener('submit', async function (submitEvent) {
     submitEvent.preventDefault();
     if (!form.reportValidity()) return;
     var submit = form.querySelector('button[type="submit"]');

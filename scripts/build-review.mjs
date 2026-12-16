@@ -25,8 +25,13 @@ async function labelPages(directory) {
       let html = await readFile(file, 'utf8');
       html = html.replace(/<html\b/, '<html data-review="true"')
         .replace('</head>', robots + '\n</head>')
-        .replace(/(<form id="(?:event|initiative)-form"[^>]*>)/,
+        .replace(/(<form id="initiative-form"[^>]*>)/,
           '$1\n<p class="input-hint">Usa datos ficticios. Esta propuesta no se guarda ni se publica.</p>');
+      if (entry.name === 'eventos.html') {
+        html = html.replace(/<section class="registration-layout" id="publicar"[\s\S]*?<\/section>/,
+          '<section id="publicar" class="page-intro"><div><h2>Propón un encuentro</h2><p>Abre el calendario de Dysrupción en Luma y selecciona «Enviar evento» (Submit Event).</p></div><a class="btn btn-secondary" href="https://luma.com/dysrupcion">Abrir Luma ↗</a></section>' +
+          '<section id="past-events" hidden><h2>Encuentros anteriores</h2><div class="events-list"></div></section>');
+      }
       if (['directorio.html', 'metricas.html'].includes(entry.name)) {
         html = html.replace(/(<p class="eyebrow">[^<]+)/, '$1 · Datos de ejemplo');
       }

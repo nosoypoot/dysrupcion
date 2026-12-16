@@ -21,6 +21,12 @@ test('Node loads the emitted Vercel function without a TypeScript loader', t => 
     const api = require(process.argv[1]).default;
     (async () => {
       const status = await api.fetch(new Request('https://review.example.test/api/review'));
+      global.fetch = async () => new Response([
+        'BEGIN:VCALENDAR','BEGIN:VEVENT','DTSTART:20251217T010000Z','SUMMARY:Posada',
+        '  Dysrupción','DESCRIPTION:Ver https://luma.com/abc','END:VEVENT',
+        'BEGIN:VEVENT','DTSTART:20300101T010000Z','SUMMARY:Cancelado','STATUS:CANCELLED',
+        'END:VEVENT','END:VCALENDAR'
+      ].join('\\r\\n'));
       const events = await api.fetch(new Request('https://review.example.test/api/review?reviewPath=events'));
       const registration = await api.fetch(new Request('https://review.example.test/api/review?reviewPath=register', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -49,7 +55,9 @@ test('Node loads the emitted Vercel function without a TypeScript loader', t => 
   const result = JSON.parse(execFileSync(process.execPath,
     ['-e', script, path.join(output, 'api/review.js')], { cwd: output, encoding: 'utf8' }));
   assert.equal(result.status, 200);
-  assert.equal(result.events.events.length, 3);
+  assert.equal(result.events.events.length, 1);
+  assert.equal(result.events.events[0].title, 'Posada Dysrupción');
+  assert.equal(result.events.events[0].source_url, 'https://luma.com/abc');
   assert.equal(result.unavailableStatus, 503);
   assert.equal(result.registration.ok, undefined);
   assert.equal(result.registration.review, false);

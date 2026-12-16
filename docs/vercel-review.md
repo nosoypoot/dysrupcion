@@ -57,15 +57,18 @@ restringir quién puede abrir el enlace, configura Deployment Protection en Verc
 ## Qué pueden revisar
 
 - Landing, navegación, temas y adaptación a móvil.
-- Eventos, iniciativas, directorio y métricas con datos de ejemplo.
+- Agenda e historial del [calendario público de Luma](https://luma.com/dysrupcion).
+  La función lee la suscripción iCal sin credenciales y solicita 15 minutos de caché.
+  Las propuestas se envían desde el calendario de Luma.
+- Iniciativas, directorio y métricas con datos de ejemplo.
 - Registro real en Supabase, con la misma validación de campos que Cloudflare.
-- Formularios de eventos e iniciativas con confirmaciones simuladas.
+- Formulario de iniciativas con confirmación simulada.
 
 Usa datos de prueba durante la verificación. El registro guarda solicitudes con
 estado pendiente y evita correos duplicados. Los demás formularios solo validan:
 no guardan ni publican contenidos. No se envían correos desde Vercel.
 El panel de administración se excluye y la extracción de enlaces externos está
-desactivada; los datos de eventos se pueden introducir manualmente.
+desactivada.
 
 Los formularios simulados llevan un aviso local. Se añaden `robots.txt`, meta
 `noindex` y la cabecera `X-Robots-Tag`. El build escribe sólo en `dist/review` y no

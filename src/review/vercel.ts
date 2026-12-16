@@ -1,8 +1,10 @@
 import { handleReview, reviewPath } from "./handler";
+import { lumaEvents } from "./luma";
 import { handleSupabaseRegistration, registrationConfig, type RegistrationEnvironment } from "./registration";
 
 export async function handleVercel(request: Request, env: RegistrationEnvironment): Promise<Response> {
   const path = reviewPath(request);
+  if (path === "/api/events" && request.method === "GET") return lumaEvents();
   if (path === "/api/register") return handleSupabaseRegistration(request, env);
   if (path === "/api/review" && request.method === "GET") {
     return Response.json({
