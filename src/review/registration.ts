@@ -1,6 +1,7 @@
 import { validateRegistration } from "../lib/registration";
+import type { CaptchaEnvironment } from "../lib/captcha";
 
-export interface RegistrationEnvironment {
+export interface RegistrationEnvironment extends CaptchaEnvironment {
   SUPABASE_URL?: string;
   SUPABASE_SECRET_KEY?: string;
 }

@@ -91,7 +91,7 @@
 
           <div id="form-message" class="form-message" hidden></div>
 
-          <button type="submit" class="btn btn-primary">Enviar iniciativa →</button>
+          <button type="submit" class="btn btn-primary" disabled>Enviar iniciativa →</button>
 
           <p class="form-footer text-muted body-sm">Revisamos cada solicitud antes de publicarla en el directorio.</p>
         </form>
@@ -101,6 +101,7 @@
   <div id="site-footer"></div>
 
   <script src="/js/layout.js"></script>
+  <script src="/js/captcha.js"></script>
   <script>
     document.getElementById('initiative-form').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -113,6 +114,7 @@
       }
 
       const data = Object.fromEntries(new FormData(form));
+      if (!window.DysCaptcha || !window.DysCaptcha.ready(form)) return;
 
       try {
         const res = await fetch('/api/initiatives', {
@@ -137,6 +139,8 @@
         message.textContent = 'Error de conexión. Verifica tu internet e intenta de nuevo.';
         message.className = 'form-message error';
         message.hidden = false;
+      } finally {
+        window.DysCaptcha.reset(form);
       }
     });
   </script>

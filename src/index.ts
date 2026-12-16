@@ -5,6 +5,7 @@ import { handleEvents } from "./routes/events";
 import { handleMetrics } from "./routes/metrics";
 import { handleScrape } from "./routes/scrape";
 import { checkAdminAuth, handleAdmin } from "./routes/admin";
+import { captchaConfig, protectForm } from "./lib/captcha";
 
 export interface Env {
   ASSETS: Fetcher;
@@ -15,6 +16,8 @@ export interface Env {
   RESEND_API_KEY?: string;
   ADMIN_USER?: string;
   ADMIN_PASS?: string;
+  TURNSTILE_SITE_KEY?: string;
+  TURNSTILE_SECRET_KEY?: string;
 }
 
 const CORS_HEADERS: Record<string, string> = {
@@ -60,6 +63,11 @@ export default {
           return withCors(response);
         }
 
+        if (url.pathname === "/api/captcha" && request.method === "GET") {
+          return withCors(captchaConfig(env));
+        }
+        const blocked = await protectForm(request, url.pathname, env);
+        if (blocked) return withCors(blocked);
         switch (url.pathname) {
           case "/api/register":
             response = await handleRegister(request, env, ctx);

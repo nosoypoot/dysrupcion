@@ -14,6 +14,7 @@
       field.value = field.value.trim();
     });
     if (!form.reportValidity()) return;
+    if (!window.DysCaptcha || !window.DysCaptcha.ready(form)) return;
 
     sending = true;
     submit.disabled = true;
@@ -54,6 +55,7 @@
       submit.disabled = false;
       submit.textContent = 'Enviar mi solicitud ↗';
       form.setAttribute('aria-busy', 'false');
+      window.DysCaptcha.reset(form);
     }
   });
 })();

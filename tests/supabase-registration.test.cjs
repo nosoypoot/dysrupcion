@@ -131,7 +131,8 @@ test('rewritten registration fails closed while the other Vercel review endpoint
   assert.ok(!JSON.stringify(info).includes(env.SUPABASE_SECRET_KEY));
   const simulated = await handleVercel(request({ title: 'Propuesta', date: '2040-01-01' }, '/api/events'), env);
   const result = await simulated.json();
-  assert.equal(result.ok, true);
-  assert.equal(result.review, true);
+  assert.equal(simulated.status, 503);
+  assert.equal(result.ok, undefined);
+  assert.equal(result.review, false);
   assert.equal(result.stored, false);
 });

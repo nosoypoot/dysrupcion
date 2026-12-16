@@ -26,6 +26,10 @@ Este cambio no despliega ni migra Cloudflare.
    debe permanecer en el servidor, fuera de Git y del navegador.
 4. Crea un nuevo despliegue de esa rama en Vercel. Agregar variables no actualiza
    las funciones de un despliegue anterior. Usa una rama de revisión.
+
+   Antes de recibir solicitudes, configura también [Turnstile](captcha.md) con
+   `TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET_KEY`. El registro requiere verificación
+   de seguridad válida y rechaza los envíos si faltan esas variables.
 5. Abre `/api/review`: `registration.configured: true` confirma que las variables
    tienen un formato válido; **no comprueba la tabla ni las credenciales**.
 6. Envía una solicitud de prueba desde `/registro`. La confirmación aparece solo
