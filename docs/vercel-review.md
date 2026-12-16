@@ -67,7 +67,7 @@ no guardan ni publican contenidos. No se envían correos desde Vercel.
 El panel de administración se excluye y la extracción de enlaces externos está
 desactivada; los datos de eventos se pueden introducir manualmente.
 
-Cada página generada lleva un aviso de revisión. Se añaden `robots.txt`, meta
+Los formularios simulados llevan un aviso local. Se añaden `robots.txt`, meta
 `noindex` y la cabecera `X-Robots-Tag`. El build escribe sólo en `dist/review` y no
 modifica los HTML originales ni `wrangler.toml`.
 
@@ -75,7 +75,7 @@ modifica los HTML originales ni `wrangler.toml`.
 
 El despliegue real sigue usando `npm run deploy`, que ejecuta `wrangler deploy`.
 Esa operación publica en Cloudflare y se ejecuta sólo cuando se autorice el lanzamiento.
-Cloudflare sirve `public/`, sin el aviso ni los datos simulados de Vercel, y usa
+Cloudflare sirve `public/`, sin los avisos ni los datos simulados de Vercel, y usa
 las rutas de `src/index.ts` con D1. Su panel no muestra solicitudes de Supabase.
 La validación de registro se comparte en
 `src/lib/registration.ts` para evitar diferencias entre ambas plataformas.

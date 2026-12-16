@@ -101,7 +101,10 @@ test('review build labels every page, omits admin, and leaves Cloudflare sources
   const out = path.join(root, 'dist/review');
   for (const file of fs.readdirSync(out).filter(name => name.endsWith('.html'))) {
     const html = fs.readFileSync(path.join(out, file), 'utf8');
-    assert.match(html, /Vista de revisión/);
+    assert.doesNotMatch(html, /Vista de revisión|review-banner/);
+    if (['eventos.html', 'enviar-iniciativa.html'].includes(file)) {
+      assert.match(html, /Esta propuesta no se guarda ni se publica/);
+    }
     assert.match(html, /data-review="true"/);
     assert.match(html, /noindex/);
   }
@@ -111,7 +114,6 @@ test('review build labels every page, omits admin, and leaves Cloudflare sources
   assert.equal(fs.readFileSync(path.join(root, 'public/index.html'), 'utf8'), source);
   assert.equal(fs.readFileSync(path.join(root, 'wrangler.toml'), 'utf8'), wrangler);
   const registration = fs.readFileSync(path.join(out, 'registro.html'), 'utf8');
-  assert.match(registration, /El registro envía solicitudes reales/);
   assert.match(registration, /Usamos tus datos para revisar tu solicitud/);
   assert.doesNotMatch(registration, /Formulario de prueba: usa datos ficticios/);
   const config = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'));
