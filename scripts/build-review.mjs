@@ -15,7 +15,7 @@ await cp(source, output, {
   filter: file => file !== path.join(source, 'admin') && !file.startsWith(path.join(source, 'admin') + path.sep),
 });
 
-const banner = `<aside class="review-banner" role="note"><strong>Vista de revisión</strong><span>Datos de ejemplo. Usa información ficticia: los formularios son pruebas, no guardan datos ni envían correos.</span></aside>`;
+const banner = `<aside class="review-banner" role="note"><strong>Vista de revisión</strong><span>Eventos, iniciativas y directorio usan datos de ejemplo. El registro envía solicitudes reales; los demás formularios son pruebas.</span></aside>`;
 const style = `<meta name="robots" content="noindex, nofollow, noarchive"><style>.review-banner{display:flex;justify-content:center;align-items:center;gap:8px 20px;flex-wrap:wrap;padding:12px 20px;background:#FFD100;color:#0B1120;font:12px/1.5 system-ui,sans-serif;text-align:center}.review-banner strong{font-weight:700;white-space:nowrap}</style>`;
 
 async function labelPages(directory) {
@@ -27,14 +27,10 @@ async function labelPages(directory) {
       html = html.replace(/<html\b/, '<html data-review="true"')
         .replace('</head>', style + '\n</head>')
         .replace(/(<body\b[^>]*>)/, '$1\n' + banner);
-      if (entry.name === 'registro.html') {
-        html = html.replace(/(<p class="form-footer"[^>]*>)[\s\S]*?<\/p>/,
-          '$1Formulario de prueba: usa datos ficticios. No se guardan solicitudes ni se envían correos.</p>');
-      }
       await writeFile(file, html);
     }
   }
 }
 await labelPages(output);
 await writeFile(path.join(output, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
-console.log('Vercel review built in dist/review (sample data, simulated forms, admin excluded).');
+console.log('Vercel review built in dist/review (real registration, other forms simulated, admin excluded).');

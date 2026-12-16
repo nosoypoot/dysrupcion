@@ -1,7 +1,9 @@
 # Revisión en Vercel, producción en Cloudflare
 
-Vercel sirve una copia de revisión del sitio. Cloudflare Workers + D1 conserva el
-flujo real de registro. Ambos usan el mismo frontend en `public/`.
+Vercel sirve una copia de revisión del sitio con **registro real en Supabase**.
+Los demás formularios y contenidos de revisión usan datos de ejemplo. Cloudflare
+Workers + D1 conserva su implementación y ambos usan el frontend en `public/`.
+Consulta la [configuración de registro](supabase-registration.md) antes de recibir solicitudes.
 
 ## Probar antes de subir
 
@@ -28,9 +30,11 @@ en un proyecto **separado**, por ejemplo
 | Build command | `npm run build:review` |
 | Output directory | `dist/review` |
 
-No configures credenciales de Cloudflare, D1, Resend ni administración. La función
-`api/review.ts` es siempre una simulación y no lee variables de entorno ni conecta
-con el Worker de producción. No hay que configurar una base de datos para revisar.
+No configures credenciales de Cloudflare, D1, Resend ni administración. Para el
+registro configura `SUPABASE_URL`, `SUPABASE_SECRET_KEY` y la tabla indicada en la
+[guía de Supabase](supabase-registration.md). Sin configuración el registro falla
+con 503; no confirma solicitudes simuladas. Las demás rutas siguen simuladas y
+ninguna conecta con el Worker de producción.
 
 La CLI puede subir los cambios locales sin hacer push al repositorio:
 
@@ -41,8 +45,8 @@ npx vercel deploy --target=preview
 
 Selecciona el proyecto de revisión, no un proyecto de producción existente.
 **La primera implementación de un proyecto nuevo se clasifica como Production en
-Vercel, incluso con `--target=preview`.** En este repositorio eso sigue ejecutando
-únicamente la simulación, sin afectar Cloudflare. Si el requisito es no crear
+Vercel, incluso con `--target=preview`.** El registro guarda en Supabase si está
+configurado, sin afectar Cloudflare. Si el requisito es no crear
 ninguna implementación con la etiqueta Production, conserva la revisión local.
 
 Para implementaciones posteriores, usa una rama de revisión o `--target=preview`.
@@ -54,12 +58,12 @@ restringir quién puede abrir el enlace, configura Deployment Protection en Verc
 
 - Landing, navegación, temas y adaptación a móvil.
 - Eventos, iniciativas, directorio y métricas con datos de ejemplo.
-- Registro con la misma validación que Cloudflare y confirmación explícita de prueba.
+- Registro real en Supabase, con la misma validación de campos que Cloudflare.
 - Formularios de eventos e iniciativas con confirmaciones simuladas.
 
-Usa datos ficticios: los formularios transmiten la petición a la función de Vercel
-para validarla, pero no guardan solicitudes, publican contenidos ni envían correos.
-La simulación no prueba persistencia, duplicados, moderación o entrega de emails.
+Usa datos de prueba durante la verificación. El registro guarda solicitudes con
+estado pendiente y evita correos duplicados. Los demás formularios solo validan:
+no guardan ni publican contenidos. No se envían correos desde Vercel.
 El panel de administración se excluye y la extracción de enlaces externos está
 desactivada; los datos de eventos se pueden introducir manualmente.
 
@@ -72,7 +76,8 @@ modifica los HTML originales ni `wrangler.toml`.
 El despliegue real sigue usando `npm run deploy`, que ejecuta `wrangler deploy`.
 Esa operación publica en Cloudflare y se ejecuta sólo cuando se autorice el lanzamiento.
 Cloudflare sirve `public/`, sin el aviso ni los datos simulados de Vercel, y usa
-las rutas reales de `src/index.ts` con D1. La validación de registro se comparte en
+las rutas de `src/index.ts` con D1. Su panel no muestra solicitudes de Supabase.
+La validación de registro se comparte en
 `src/lib/registration.ts` para evitar diferencias entre ambas plataformas.
 
 Antes del lanzamiento, verifica las migraciones y el registro en un entorno de

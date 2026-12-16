@@ -6,4 +6,5 @@ dist/
 docs/
 tests/
 .dev.vars
+.env*
 *.log

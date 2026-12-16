@@ -10,8 +10,8 @@ require.extensions['.ts'] = (module, filename) => {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   }).outputText, filename);
 };
-const api = require('../api/review.ts').default;
-const { reviewEvents } = require('../src/review/handler.ts');
+const { handleReview, reviewEvents } = require('../src/review/handler.ts');
+const api = { fetch: handleReview };
 const root = path.resolve(__dirname, '..');
 function request(route, body, method = body === undefined ? 'GET' : 'POST') {
   return new Request('https://review.example.test' + route, {
@@ -110,6 +110,10 @@ test('review build labels every page, omits admin, and leaves Cloudflare sources
   assert.match(fs.readFileSync(path.join(out, 'robots.txt'), 'utf8'), /Disallow: \//);
   assert.equal(fs.readFileSync(path.join(root, 'public/index.html'), 'utf8'), source);
   assert.equal(fs.readFileSync(path.join(root, 'wrangler.toml'), 'utf8'), wrangler);
+  const registration = fs.readFileSync(path.join(out, 'registro.html'), 'utf8');
+  assert.match(registration, /El registro envía solicitudes reales/);
+  assert.match(registration, /Usamos tus datos para revisar tu solicitud/);
+  assert.doesNotMatch(registration, /Formulario de prueba: usa datos ficticios/);
   const config = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'));
   assert.equal(config.outputDirectory, 'dist/review');
   assert.ok(config.rewrites.every(rule => rule.destination.startsWith('/api/review')));
